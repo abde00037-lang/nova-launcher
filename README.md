@@ -37,7 +37,14 @@ The portable package keeps the application and its data under a launcher directo
 
 ---
 
-## Latest update — v3.0.0
+## Latest update — v4.0.0
+
+- **Modpacks page**: browse the entire Modrinth modpack catalog (19,000+ packs) with search, Minecraft-version and loader filters, and five sort orders.
+- **Install & Play in one click**: chooses the newest compatible build, downloads it, verifies SHA-512, imports the pack as an instance, installs the loader and matching Java, then starts the game.
+- **Resumable downloads**: long transfers resume from the last byte on flaky connections (Range requests), so a dropped link no longer restarts a 175 MB pack from zero.
+- **BUILDS & INSTALL** lets you pin an older pack build; installed packs are flagged, and the verified cache makes re-installs nearly instant.
+
+## Previous update — v3.0.0
 
 - Update discovery reads GitHub's public releases.atom feed (with the /releases/latest redirect fallback) instead of the rate-limited api.github.com endpoint.
 - nova-cli shares the launcher's data root when run from bin\ — no more forked bin\data.

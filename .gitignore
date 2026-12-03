@@ -7,3 +7,6 @@ obj/
 *.cache
 .DS_Store
 Thumbs.db
+
+# local build backups (not part of the repository)
+bin-v301-backup/

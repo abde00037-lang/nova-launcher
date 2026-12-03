@@ -2,6 +2,14 @@
 
 All notable changes to **Nova Launcher** (*Nova Workbench UI*) are documented in this file.
 
+## [v4.0.0] - 2026-12-03
+- New **Modpacks** page: browse the full Modrinth modpack catalog (19k+ packs) with text search, Minecraft-version and loader filters (Forge/Fabric/NeoForge) and five sort orders, straight from the launcher.
+- One-click **INSTALL & PLAY**: pick a pack, Nova resolves the newest compatible build, downloads it, verifies SHA-512, imports it as an instance, provisions the loader and the matching Java runtime, then launches the game.
+- Also added **INSTALL ONLY** and a **BUILDS & INSTALL** picker for choosing older pack builds; installed packs are flagged in the list.
+- New `ModpackCatalog` core client with SHA-512 verification and a **resumable downloader** (HTTP Range): long transfers that used to fail on flaky links/CDN edges (WinHTTP 0x80090330, peer resets after 10-30 MB) now continue from the last byte instead of starting over.
+- The same verified cache is reused by later installs, so re-installing a pack is near-instant.
+- GUI regression suite covers the new page (workspace fill + inner scrolling); catalog/selection/download logic is covered by a live smoke test.
+
 ## [v3.0.1] - 2026-11-26
 - Licensing restored: the repository LICENSE is back to the full Creative Commons Attribution-NonCommercial 4.0 International text, the README license sections (English and Arabic) describe CC BY-NC 4.0 again, and THIRD-PARTY-NOTICES.md is back at the repository root. The rollback to the v2.1.11 tree had unintentionally reverted these to the pre-2.1.12 MIT files. Copies of earlier releases that were distributed under the MIT License keep the MIT grant for those copies; v2.0.0 remains MIT.
 - Release packages now ship LICENSE (portable root) and THIRD-PARTY-NOTICES.md (portable root and bin) inside every portable and OTA archive.

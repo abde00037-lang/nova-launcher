@@ -140,6 +140,8 @@ public partial class MainWindow : Window
 			"instances" => (object)NavInstances, 
 			"versions" => NavVersions, 
 			"account" => NavAccount, 
+			"modpacks" => NavModpacks, 
+
 			"mods" => NavMods, 
 			"store" => NavStore, 
 			"worlds" => NavWorlds, 
@@ -271,6 +273,13 @@ public partial class MainWindow : Window
 			AccountView accountView = new AccountView();
 			((FrameworkElement)accountView).DataContext = _viewModel;
 			val = (UserControl)(object)accountView;
+			break;
+		}
+		case "modpacks":
+		{
+			ModpacksView modpacksView = new ModpacksView();
+			((FrameworkElement)modpacksView).DataContext = _viewModel;
+			val = (UserControl)(object)modpacksView;
 			break;
 		}
 		case "mods":

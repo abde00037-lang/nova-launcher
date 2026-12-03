@@ -118,7 +118,7 @@ internal static class Program
             var host = (ContentControl)window.FindName("ContentHost");
             var showView = typeof(MainWindow).GetMethod("ShowView", BindingFlags.Instance | BindingFlags.NonPublic)
                 ?? throw new Exception("ShowView missing");
-            foreach (var page in new[] { "Home", "Instances", "Versions", "Account", "Mods", "Store", "Worlds", "Backups", "Logs", "Settings" })
+            foreach (var page in new[] { "Home", "Instances", "Versions", "Account", "Modpacks", "Mods", "Store", "Worlds", "Backups", "Logs", "Settings" })
             {
                 showView.Invoke(window, new object[] { page });
                 await Task.Delay(250);
