@@ -67,8 +67,10 @@
         </Grid>
       </Border>
 
-      <ComboBox Grid.Column="1" Width="118" Height="40" Margin="8,0,0,0" VerticalContentAlignment="Center"
+      <ComboBox Grid.Column="1" Width="126" Height="40" Margin="8,0,0,0" VerticalContentAlignment="Center"
+                Style="{StaticResource Combo}"
                 automation:AutomationProperties.AutomationId="ModpacksMcFilter"
+                automation:AutomationProperties.Name="Minecraft version filter"
                 ItemsSource="{Binding ModpackMinecraftChoices}"
                 SelectedItem="{Binding ModpackMinecraftFilter, Mode=TwoWay}" />
 

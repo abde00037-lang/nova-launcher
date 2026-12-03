@@ -24,7 +24,7 @@ public partial class MainViewModel
     private bool _modpacksShown;
     private string? _selectedPackSlug;
     private string _modpackQuery = "";
-    private string _modpackMcFilter = "";
+    private string _modpackMcFilter = "any";
     private string _modpackLoaderFilter = "any";
     private string _modpackStatus = "Browse Modrinth modpacks - press a pack to load its builds.";
     private bool _modpackBusy;
@@ -115,6 +115,7 @@ public partial class MainViewModel
     private void BuildModpackMinecraftChoices()
     {
         ModpackMinecraftChoices.Clear();
+        var previous = _modpackMcFilter;
         var versions = new List<string>();
         foreach (var instance in Instances)
             if (!string.IsNullOrWhiteSpace(instance.McVersion) && instance.McVersion != "—" && !versions.Contains(instance.McVersion))
@@ -122,7 +123,10 @@ public partial class MainViewModel
         versions.Sort((a, b) => CompareMinecraftVersions(b, a));
         ModpackMinecraftChoices.Add("any");
         foreach (var v in versions.Take(30)) ModpackMinecraftChoices.Add(v);
-        if (string.IsNullOrWhiteSpace(_modpackMcFilter)) ModpackMinecraftChoices.Insert(1, "1.20.1");
+        // 1.20.1 is the single most common pack target; keep it reachable even with no matching instance.
+        if (!versions.Contains("1.20.1")) ModpackMinecraftChoices.Add("1.20.1");
+        _modpackMcFilter = ModpackMinecraftChoices.Contains(previous) ? previous : "any";
+        Raise("ModpackMinecraftFilter");
         static int CompareMinecraftVersions(string x, string y)
         {
             var a = x.Split('.'); var b = y.Split('.');
@@ -153,7 +157,14 @@ public partial class MainViewModel
     public async Task SearchModpacksAsync(bool append)
     {
         if (_packInstallCts != null) return; // never fight an install
-        _packSearchCts?.Cancel();
+        var previous = _packSearchCts;
+        _packSearchCts = null;
+        if (previous != null)
+        {
+            // A settled search disposes its CTS but leaves it in the field; Cancel()
+            // on a disposed source throws ObjectDisposedException (crashed the app).
+            try { previous.Cancel(); } catch (ObjectDisposedException) { }
+        }
         var cts = new CancellationTokenSource();
         _packSearchCts = cts;
         var ct = cts.Token;
@@ -200,7 +211,8 @@ public partial class MainViewModel
         }
         finally
         {
-            if (ReferenceEquals(_packSearchCts, cts)) { IsModpackBusy = false; cts.Dispose(); }
+            if (ReferenceEquals(_packSearchCts, cts)) { _packSearchCts = null; IsModpackBusy = false; }
+            cts.Dispose(); // safe: either we cleared the field or a newer search owns its own CTS
         }
     }
 
@@ -366,14 +378,15 @@ public partial class MainViewModel
         {
             row.IsBusy = false;
             row.BusyLabel = "";
-            _packInstallCts?.Dispose();
+            var owned = _packInstallCts;
             _packInstallCts = null;
+            owned?.Dispose();
         }
     }
 
     public void CancelModpackOperation()
     {
-        _packSearchCts?.Cancel();
-        _packInstallCts?.Cancel();
+        try { _packSearchCts?.Cancel(); } catch (ObjectDisposedException) { }
+        try { _packInstallCts?.Cancel(); } catch (ObjectDisposedException) { }
     }
 }

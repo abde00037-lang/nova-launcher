@@ -2,6 +2,11 @@
 
 All notable changes to **Nova Launcher** (*Nova Workbench UI*) are documented in this file.
 
+## [v4.0.1] - 2026-12-03
+- Fixed a crash on the Modpacks page: pressing a loader filter (FORGE/FABRIC/NEOFORGE) right after a catalog search had settled threw 'The CancellationTokenSource has been disposed.'. Search cancellation is now disposed-safe, and a settled search no longer leaves a dead token source behind.
+- Fixed the Minecraft-version dropdown on the Modpacks page: it showed an empty white box because the filter started on a value that was not in the list. It now starts on 'any', always offers 1.20.1, and uses the launcher's dark theme instead of the stock white Aero2 template.
+- GUI regression suite now covers both: a loader-filter click after a settled search and the dropdown's default item + dark styling.
+
 ## [v4.0.0] - 2026-12-03
 - New **Modpacks** page: browse the full Modrinth modpack catalog (19k+ packs) with text search, Minecraft-version and loader filters (Forge/Fabric/NeoForge) and five sort orders, straight from the launcher.
 - One-click **INSTALL & PLAY**: pick a pack, Nova resolves the newest compatible build, downloads it, verifies SHA-512, imports it as an instance, provisions the loader and the matching Java runtime, then launches the game.

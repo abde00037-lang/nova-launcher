@@ -37,7 +37,12 @@ The portable package keeps the application and its data under a launcher directo
 
 ---
 
-## Latest update — v4.0.0
+## Latest update — v4.0.1
+
+- Fixed the Modpacks page crash when a loader filter (FORGE/FABRIC/NEOFORGE) was pressed after the catalog search had settled.
+- Fixed the empty white Minecraft-version dropdown; it now starts on ‘any’, always offers 1.20.1 and follows the dark theme.
+
+## Previous update — v4.0.0
 
 - **Modpacks page**: browse the entire Modrinth modpack catalog (19,000+ packs) with search, Minecraft-version and loader filters, and five sort orders.
 - **Install & Play in one click**: chooses the newest compatible build, downloads it, verifies SHA-512, imports the pack as an instance, installs the loader and matching Java, then starts the game.

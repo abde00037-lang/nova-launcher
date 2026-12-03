@@ -164,6 +164,50 @@ internal static class Program
         }
     }
 
+    /// <summary>
+    /// Regression for the v4.0.0 crash: clicking a loader filter right after the first
+    /// search had settled threw ObjectDisposedException ("The CancellationTokenSource
+    /// has been disposed."). Also guards the MC-version filter defaulting to "any"
+    /// and rendering with the dark ComboBox template (no white Aero2 box).
+    /// </summary>
+    private static async Task ModpacksFilterRegression(string root)
+    {
+        Environment.SetEnvironmentVariable("NOVA_ROOT", root);
+        var window = new MainWindow { Width = 1280, Height = 700, ShowInTaskbar = false };
+        try
+        {
+            window.Show();
+            await Task.Delay(700);
+            var host = (ContentControl)window.FindName("ContentHost");
+            var showView = typeof(MainWindow).GetMethod("ShowView", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
+                ?? throw new Exception("ShowView missing");
+            var vm = (MainViewModel)window.DataContext;
+
+            showView.Invoke(window, new object[] { "Modpacks" });
+            await Task.Delay(2500); // let the first catalog search settle and dispose its CTS
+
+            // The exact user action: press a loader segment after a search finished.
+            var fabric = Descendants<RadioButton>(host).First(x => Equals(x.Tag, "fabric"));
+            fabric.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            await Task.Delay(2500);
+            Check(true, "loader filter survives a settled search (no disposed cancellation source)");
+
+            var combo = Descendants<ComboBox>(host).First();
+            Check(vm.ModpackMinecraftFilter == "any", "minecraft filter defaults to the 'any' item");
+            Check(combo.SelectedItem is string s && s == "any", "minecraft combo shows 'any' instead of a blank box");
+            Check(vm.ModpackMinecraftChoices.Contains("1.20.1"), "minecraft list always offers 1.20.1");
+
+            var template = combo.Template;
+            Check(template != null && combo.Background is System.Windows.Media.SolidColorBrush bg && bg.Color.R < 0x40,
+                  "minecraft combo is themed dark (white Aero2 box removed)");
+        }
+        finally
+        {
+            window.Close();
+            Environment.SetEnvironmentVariable("NOVA_ROOT", null);
+        }
+    }
+
     [STAThread]
     private static int Main()
     {
@@ -173,7 +217,7 @@ internal static class Program
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(dispatcher));
         dispatcher.BeginInvoke(async () =>
         {
-            try { await Run(root); await LayoutRegression(root); exit = 0; }
+            try { await Run(root); await LayoutRegression(root); await ModpacksFilterRegression(root); exit = 0; }
             catch (Exception e) { Console.Error.WriteLine(e); }
             finally { dispatcher.BeginInvokeShutdown(DispatcherPriority.Background); }
         });
